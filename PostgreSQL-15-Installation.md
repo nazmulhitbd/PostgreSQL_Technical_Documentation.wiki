@@ -59,9 +59,8 @@
 > * `sudo chmod 700 /pgdata`
 
 **06. Initialize Database Cluster**
-> `sudo -u postgres /usr/pgsql-15/bin/initdb \`
->     `-D /pgdata \`
->     `--data-checksums`
+> * sudo -u postgres /usr/pgsql-15/bin/initdb -D /var/lib/pgsql/15/data --data-checksums
+
 
 **07. Configure PostgreSQL Environment Profile**
 
@@ -82,8 +81,8 @@
 
 
 **08. Enable and Start PostgreSQL**
-> `sudo systemctl enable --now postgresql-15`
-> `sudo systemctl status postgresql-15`
+* > `sudo systemctl enable --now postgresql-15`
+* > `sudo systemctl status postgresql-15`
 
 **09. Verify Installation**
 > `sudo -u postgres psql -c "SELECT version();"`
