@@ -37,12 +37,12 @@
 
 **03. Configure Linux Limits**
 
-> `sudo tee /etc/security/limits.d/postgresql.conf > /dev/null << EOF`
-> `postgres soft nofile 262144`
-> `postgres hard nofile 262144`
-> `root soft nofile 262144`
-> `root hard nofile 262144`
-> `EOF`
+* > `sudo tee /etc/security/limits.d/postgresql.conf > /dev/null << EOF`
+* > `postgres soft nofile 262144`
+* > `postgres hard nofile 262144`
+* > `root soft nofile 262144`
+* > `root hard nofile 262144`
+* > `EOF`
 
 > `sudo chmod 644 /etc/security/limits.d/postgresql.conf`
 
