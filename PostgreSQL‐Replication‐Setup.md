@@ -75,7 +75,11 @@ Step 8 – Initialize PostgreSQL 15 Database
 
 Rocky 9 uses /usr/pgsql-15/bin path.
 
-sudo /usr/pgsql-15/bin/postgresql-15-setup initdb --data-checksums
+sudo -u postgres /usr/pgsql-15/bin/initdb -D /var/lib/pgsql/15/data --data-checksums
+
+
+<img width="1901" height="538" alt="image" src="https://github.com/user-attachments/assets/a9f58db2-4ae1-4e37-899b-78a2b745cac6" />
+
 
 
 OR if you prefer manual initdb:
@@ -105,10 +109,13 @@ sudo systemctl enable --now postgresql-15
 Verify status:
 
 sudo systemctl status postgresql-15
+<img width="1901" height="506" alt="image" src="https://github.com/user-attachments/assets/e84ce6f5-7db7-4845-a49e-35624b3c14b0" />
+
 
 Step 11 – Verify Installation
 sudo -u postgres psql -c "SELECT version();"
 
+<img width="1115" height="174" alt="image" src="https://github.com/user-attachments/assets/4896ffd5-9fd5-41c1-b830-efe272ea737d" />
 
 Expected output should show:
 
