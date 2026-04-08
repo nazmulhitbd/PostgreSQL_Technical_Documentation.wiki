@@ -1,3 +1,12 @@
+
+
+<img width="1901" height="638" alt="image" src="https://github.com/user-attachments/assets/24a66b3b-09e0-4ee2-b6b3-06d82f200069" />
+
+s
+
+
+
+
 PostgreSQL 15 Installation Guide on CentOS 7 (Step by Step)
 
 # Prerequisites
