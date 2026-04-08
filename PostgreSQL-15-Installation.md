@@ -60,6 +60,7 @@
 
 **06. Initialize Database Cluster**
 > * sudo -u postgres /usr/pgsql-15/bin/initdb -D /var/lib/pgsql/15/data --data-checksums
+<img width="1354" height="501" alt="image" src="https://github.com/user-attachments/assets/32fb548f-3851-4288-80ca-001954f1ef8f" />
 
 
 **07. Configure PostgreSQL Environment Profile**
@@ -101,8 +102,8 @@ Install:
 After reboot:
 > `ps -ef | grep postgres`
 
+<img width="1315" height="392" alt="image" src="https://github.com/user-attachments/assets/f6e19cdf-ff22-4bd9-a08c-ec509a2307f2" />
 
-***
 
 > ### **🔐 Production Recommendations**
 > ### **Always initialize with --data-checksums**
