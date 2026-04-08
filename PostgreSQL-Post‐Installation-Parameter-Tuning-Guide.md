@@ -125,7 +125,7 @@
 
 **-- =========================**
 **-- REPLICATION / HOT STANDBY (if building replicas)**
-**-- =========================**
+
 > * ALTER SYSTEM SET statement_timeout TO '1h';  -- Avoid runaway queries
 > * ALTER SYSTEM SET hot_standby_feedback = on;  -- Prevent replication conflicts
 
