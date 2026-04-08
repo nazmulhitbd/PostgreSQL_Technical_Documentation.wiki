@@ -1,10 +1,28 @@
--- =========================================================
--- PostgreSQL 15 Parameter Tuning – Production Settings
--- =========================================================
--- Author: DBA Team
--- OS: Rocky Linux 9.7 (ARM64)
--- Notes: Replace <value> placeholders based on server RAM, CPU, disk type
--- =========================================================
+**PostgreSQL 15 – Applying Tuning Parameters**
+
+**Once PostgreSQL is installed and the database is running, you can apply server-specific tuning parameters based on your hardware, workload, and application load.**
+
+
+**Configure Client Authentication (pg_hba.conf) The pg_hba.conf file controls how clients authenticate with PostgreSQL. Edit the file:**
+
+> sudo vim /var/lib/pgsql/15/data/pg_hba.conf
+
+* > remote all host TCP connections
+* > host    all                       all                          0.0.0.0/0       scram-sha-256
+
+* > Replication user authentication
+* > Primary server IP
+* > host    replication               replica                      <Primary_Server_IP>/32    scram-sha-256
+* > Replica server IP
+* > host    replication               replica                      <Replica_Server_IP>/32    scram-sha-256
+
+
+> * **Login to PostgreSQL Shell**
+> * Switch to the postgres Linux user
+> * > sudo -i -u postgres
+> * Log in to psql
+> * > psql
+
 
 **-- =========================**
 **-- CONNECTION & SSL SETTINGS**
@@ -111,7 +129,5 @@
 > * ALTER SYSTEM SET statement_timeout TO '1h';  -- Avoid runaway queries
 > * ALTER SYSTEM SET hot_standby_feedback = on;  -- Prevent replication conflicts
 
-**-- =========================**
-**-- RELOAD CONFIGURATION**
-**-- =========================**
-> SELECT pg_reload_conf();  -- Apply all ALTER SYSTEM changes without restart
+**Apply Changes Without Restart**
+> SELECT pg_reload_conf();
