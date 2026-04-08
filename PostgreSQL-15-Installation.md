@@ -104,6 +104,10 @@ After reboot:
 
 <img width="1315" height="392" alt="image" src="https://github.com/user-attachments/assets/f6e19cdf-ff22-4bd9-a08c-ec509a2307f2" />
 
+**Cheching PostgreSQL Version**
+> sudo -u postgres psql -c "SELECT version();"
+
+<img width="1350" height="113" alt="image" src="https://github.com/user-attachments/assets/31bc75df-36a0-4365-9346-9fe91b7f87b7" />
 
 > ### **🔐 Production Recommendations**
 > ### **Always initialize with --data-checksums**
