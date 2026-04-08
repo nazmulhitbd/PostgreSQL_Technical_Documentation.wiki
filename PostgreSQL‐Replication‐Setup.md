@@ -18,7 +18,8 @@ sudo useradd -m -d /home/nazmul.bhuiyan nazmul.bhuiyan
 5️⃣ Optional: Set Default Shell
 sudo chsh -s /bin/bash nazmul.bhuiyan
 
-<img width="937" height="646" alt="image" src="https://github.com/user-attachments/assets/61fc841b-08f8-452f-884e-0c083d74d430" />
+<img width="744" height="611" alt="image" src="https://github.com/user-attachments/assets/ed713288-af77-4ce6-a695-44983600e7bf" />
+
 
 
 Node1- 192.168.2.118
