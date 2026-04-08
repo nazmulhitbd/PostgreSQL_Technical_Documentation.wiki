@@ -2,7 +2,6 @@
 
 <img width="1901" height="638" alt="image" src="https://github.com/user-attachments/assets/24a66b3b-09e0-4ee2-b6b3-06d82f200069" />
 
-s
 
 
 
@@ -13,66 +12,106 @@ PostgreSQL 15 Installation Guide on CentOS 7 (Step by Step)
 # Two CentOS 7 nodes (64-bit)
 # Node1 (Master): 192.168.2.118
 # Node2 (Slave): 192.168.2.185
-# VirtualBox or physical machine with internet access
-# OS user for PostgreSQL administration: nazmul.bhuiyan
 
-**Step 0: OS User Setup**
-**Create user**
-**sudo useradd -m -d /home/nazmul.bhuiyan nazmul.bhuiyan**
+PostgreSQL 15 Installation Steps
 
-**Set password**
-**sudo passwd nazmul.bhuiyan**
+Rocky Linux 9.7 (Blue Onyx)
 
-**Optional: Give sudo privileges**
-**sudo usermod -aG wheel nazmul.bhuiyan**
+This guide explains how to install PostgreSQL 15 and perform the initial configuration on a new Rocky Linux 9.7 host.
 
-**Optional: Set default shell**
-**sudo chsh -s /bin/bash nazmul.bhuiyan**
+Step 1 – Update Host Machine
+sudo dnf update -y
 
-**Verify user**
-**su - nazmul.bhuiyan**
-**sudo whoami   # should return 'root'**
+Step 2 – Install Required Default Packages
+sudo dnf install -y cloud-utils-growpart sudo wget vim gcc jq screen bash-completion \
+    ca-certificates rsync parted telnet python3 python3-psycopg2 \
+    lsof gpg sysstat iotop iftop net-tools unzip zip man psmisc curl parallel \
+    atop tmux tcpdump hping3 htop acl
 
-**Step 1: Install System Utilities (Optional but Recommended)**
+Step 3 – Install PostgreSQL 15 Repository (PGDG)
 
-**Install monitoring, network, and utility tools:**
+Rocky Linux 9 uses module streams, so first install the official PostgreSQL repository:
 
-**sudo yum install -y sudo wget vim bash-completion sysstat rsync net-tools \**
-**tmux python3 python3-psycopg2 unzip zip man iotop iftop atop htop tcpdump \**
-**hping3 parallel psmisc parted cloud-utils-growpart gcc acl telnet gpg**
+sudo dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-x86_64/pgdg-redhat-repo-latest.noarch.rpm
 
-**Step 2: Add PostgreSQL Official Repository**
-**Install PGDG repository**
-**sudo yum install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-7-x86_64/pgdg-redhat-repo-latest.noarch.rpm**
+Step 4 – Disable Default PostgreSQL Module
 
-**Clean cache & make yum cache**
-**sudo yum clean all**
-**sudo yum makecache**
+This prevents modular filtering conflicts.
 
-**Disable CentOS default PostgreSQL module**
-**sudo yum -qy module disable postgresql**
+sudo dnf -qy module disable postgresql
 
-**Step 3: Install PostgreSQL 15 Packages**
-**Server, Contrib, and Dev**
-**sudo yum install -y postgresql15-server postgresql15-contrib postgresql15-devel**
+Step 5 – Install PostgreSQL 15 Packages
+sudo dnf install -y postgresql15-server postgresql15-contrib
 
-**Optional: Install PostgreSQL 14 packages if needed**
-**sudo yum install -y postgresql14-server postgresql14-contrib postgresql14-devel**
+<img width="1901" height="877" alt="image" src="https://github.com/user-attachments/assets/9eafb006-e62e-41b3-bb06-d1caecd856b3" />
 
-**Optional Extensions / Tools**
-**sudo yum install -y pg_top pg_repack_15 pgaudit_15 pg_partman_15**
 
-**pg_top → monitor DB processes**
-**pg_repack → reclaim space without downtime**
-**pgaudit → auditing**
-**pg_partman → partition management**
-**Step 4: Initialize PostgreSQL Database Cluster**
-**sudo /usr/pgsql-15/bin/postgresql-15-setup initdb**
 
-**Step 5: Enable & Start PostgreSQL**
-**sudo systemctl enable postgresql-15**
-**sudo systemctl start postgresql-15**
+NOTE: postgresql15-devel and gcc are required only on application/database build servers (e.g., paycore DB).
 
-**Step 6: Verify Installation**
-**psql --version**
-**sudo systemctl status postgresql-15**
+Step 6 – Configure Linux Limits for PostgreSQL
+
+To prevent file descriptor limitations:
+
+sudo tee /etc/security/limits.d/postgresql.conf > /dev/null << EOF
+postgres soft nofile 262144
+postgres hard nofile 262144
+root soft nofile 262144
+root hard nofile 262144
+EOF
+
+sudo chmod 644 /etc/security/limits.d/postgresql.conf
+
+Step 7 – Create Required Directories
+sudo mkdir -p -m 755 /home/postgres/scripts
+sudo mkdir -p -m 755 /home/postgres/outputs
+sudo chown -R postgres:postgres /home/postgres
+
+Step 7a – Configure Custom Data Mount (If Using /bldata)
+sudo chown -R postgres:postgres /bldata
+sudo chmod 700 /bldata
+
+Step 8 – Initialize PostgreSQL 15 Database
+
+Rocky 9 uses /usr/pgsql-15/bin path.
+
+sudo /usr/pgsql-15/bin/postgresql-15-setup initdb --data-checksums
+
+
+OR if you prefer manual initdb:
+
+sudo -u postgres /usr/pgsql-15/bin/initdb -D /var/lib/pgsql/15/data --data-checksums
+
+Step 9 – Set PostgreSQL User Profile
+sudo -u postgres tee -a /var/lib/pgsql/.pgsql_profile > /dev/null << EOF
+export PGDATA=/var/lib/pgsql/15/data
+export PG_COLOR=always
+export PATH=/usr/pgsql-15/bin:$PATH
+export LD_LIBRARY_PATH=/usr/pgsql-15/lib/
+export PGHOME=/var/lib/pgsql
+export PGOUTPUTS=/home/postgres/outputs
+export PGSCRIPTS=/home/postgres/scripts
+export PGHBA=/var/lib/pgsql/15/data/pg_hba.conf
+export PGCONF=/var/lib/pgsql/15/data/postgresql.conf
+export PGAUTOCONF=/var/lib/pgsql/15/data/postgresql.auto.conf
+export PGLOG=/var/lib/pgsql/15/data/log/
+export PGWAL=/var/lib/pgsql/15/data/pg_wal
+EOF
+
+Step 10 – Enable and Start PostgreSQL 15 Service
+sudo systemctl enable --now postgresql-15
+
+
+Verify status:
+
+sudo systemctl status postgresql-15
+
+Step 11 – Verify Installation
+sudo -u postgres psql -c "SELECT version();"
+
+
+Expected output should show:
+
+PostgreSQL 15.x on x86_64-pc-linux-gnu
+
+✅ PostgreSQL 15 on Rocky Linux 9.7 is now installed and running
