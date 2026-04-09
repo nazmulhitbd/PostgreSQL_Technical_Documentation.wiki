@@ -54,6 +54,43 @@ _-- Connect as superuser_
 * `CREATE TABLE naifa.test_naifa (id BIGINT PRIMARY KEY, fname VARCHAR(100));`
 * `CREATE TABLE sadman.test_sadman (id BIGINT PRIMARY KEY, fname VARCHAR(100));`
 
+**Create Table in Specific Tablespace**
+**-- Connect to your database**
+> \c dbapp
+
+-- Create table under schema naifa in tablespace pgdata_ts
+> CREATE TABLE naifa.test_pgdata_ts (
+>     id BIGINT PRIMARY KEY,
+>     fname VARCHAR(100)
+> ) TABLESPACE pgdata_ts;
+
+-- Create table under schema sadman in tablespace pgdata_ts
+> CREATE TABLE sadman.test_pgdata_ts (
+>     id BIGINT PRIMARY KEY,
+>     fname VARCHAR(100)
+> ) TABLESPACE pgdata_ts;
+
+**Verify Tablespace Using pg_class Properly**
+> SELECT
+>     c.relname AS table_name,
+>     n.nspname AS schema_name,
+>     COALESCE(t.spcname, d.spcname) AS tablespace_name
+> FROM
+>     pg_class c
+> JOIN
+>     pg_namespace n ON n.oid = c.relnamespace
+> JOIN
+>     pg_database db ON db.datname = current_database()
+> LEFT JOIN
+>     pg_tablespace t ON t.oid = c.reltablespace
+> LEFT JOIN
+>     pg_tablespace d ON d.oid = db.dattablespace
+> WHERE
+>     c.relname = 'test_pgdata_ts';
+
+<img width="829" height="124" alt="image" src="https://github.com/user-attachments/assets/777a69a0-26e8-480c-8bd7-d39ad806b722" />
+
+
 **Step 6: DML Testing as Application User**
 * `-- Switch user`
 * `SET ROLE appnode1;`
