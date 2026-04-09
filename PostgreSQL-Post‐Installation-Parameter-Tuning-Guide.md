@@ -129,5 +129,22 @@
 * ` ALTER SYSTEM SET statement_timeout TO '1h';  -- Avoid runaway queries`
 *  `ALTER SYSTEM SET hot_standby_feedback = on;  -- Prevent replication conflicts`
 
+**Create extension:**
+> CREATE EXTENSION pg_stat_statements;
+
+
+**=======Auto explain============**
+* `ls /usr/pgsql-15/lib | grep auto_explain`
+
+* `ALTER SYSTEM SET auto_explain.log_min_duration = '1s';`
+* `ALTER SYSTEM SET auto_explain.log_analyze = on;`
+* `ALTER SYSTEM SET auto_explain.log_buffers = on;`
+* `ALTER SYSTEM SET auto_explain.log_timing = on;`
+* `ALTER SYSTEM SET auto_explain.log_verbose = on;`
+* `ALTER SYSTEM SET auto_explain.log_nested_statements = on;`
+
+**You cannot use ALTER SYSTEM for most auto_explain parameters unless the module is already loaded via shared_preload_libraries.**
+
+
 **Apply Changes Without Restart**
 > SELECT pg_reload_conf();
