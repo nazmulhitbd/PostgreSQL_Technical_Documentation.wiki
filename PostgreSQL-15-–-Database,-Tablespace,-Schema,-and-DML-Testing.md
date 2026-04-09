@@ -53,7 +53,6 @@ _-- Connect as superuser_
 * `-- Create sample tables in all schemas`
 * `CREATE TABLE naifa.test_naifa (id BIGINT PRIMARY KEY, fname VARCHAR(100));`
 * `CREATE TABLE sadman.test_sadman (id BIGINT PRIMARY KEY, fname VARCHAR(100));`
-* `CREATE TABLE mishu.test_mishu (id BIGINT PRIMARY KEY, fname VARCHAR(100));`
 
 **Step 6: DML Testing as Application User**
 * `-- Switch user`
