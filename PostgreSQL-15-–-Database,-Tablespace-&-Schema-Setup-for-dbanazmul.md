@@ -8,7 +8,9 @@
 
 **Step 1: Prepare Tablespace Directory**
 **# Create base directory for PostgreSQL tablespace**
-> * sudo mkdir -p /pgdata/tablespaces/pgdata_ts
+* `sudo mkdir -p /pgdata/tablespaces/pgdata_ts`
+* `chown postgres.postgres tablespaces/ -R`
+* `chmod 700 tablespaces/ -R`
 
 **Set ownership and permissions**
 > * sudo chown -R postgres:postgres /pgdata
