@@ -83,21 +83,40 @@ Append BOTH public keys to:
 **STEP 7 — Configure Repo Server pgbackrest.conf**
 
 * * > `sudo vi /etc/pgbackrest.conf`
-* `[global]`
-* `repo1-path=/var/lib/pgbackrest`
-* `repo1-retention-full=2`
-* `repo1-retention-diff=7`
-* `process-max=4`
-* `log-level-console=info`
-* `log-level-file=detail`
+* > [global]
+* > repo1-path=/var/lib/pgbackrest
+* > repo1-retention-full=7
+* > repo1-retention-diff=14
+* > start-fast=y
+* > backup-standby=y
+* > compress-type=zst
+* > process-max=4
+* > log-level-console=info
+* > log-level-file=detail
 
-* `[dbcluster]`
-* `pg1-host=192.168.128.2`
-* `pg1-path=/var/lib/pgsql/15/data`
-* `pg2-host=192.168.128.3`
-* `pg2-path=/var/lib/pgsql/15/data`
+* > [prod]
+* > pg1-host=192.168.128.2
+* > pg1-path=/var/lib/pgsql/15/data
+* > pg2-host=192.168.128.3
+* > pg2-path=/var/lib/pgsql/15/data
 
-> `sudo chmod 640 /etc/pgbackrest.conf`
+
+**For Client:Node1 and Node2**
+**sudo vi /etc/pgbackrest.conf **
+* > [global]
+* > repo1-host=192.168.128.4
+* > repo1-host-user=pgbackrest
+* > start-fast=y
+* > process-max=4
+* > log-level-file=detail
+* > [prod]
+* > pg1-path=/var/lib/pgsql/15/data
+
+> chown pgbackrest.pgbackrest /etc/pgbackrest.conf
+> sudo chmod 640 /etc/pgbackrest.conf
+
+
+
 
 **STEP 9 — Enable WAL Archiving (Primary)**
 * > `sudo -u postgres `
@@ -112,14 +131,25 @@ Append BOTH public keys to:
 * > `SHOW archive_command;`
 
 **STEP 10 — Create Stanza**
-**Run from PRIMARY (node1):**
-* > `sudo -u postgres pgbackrest --stanza=dbcluster stanza-create`
-* > `sudo -u postgres pgbackrest --stanza=dbcluster stanza-create`
+> `[pgbackrest@pgbackrest ~]$ pgbackrest --stanza=prod stanza-create`
+
+<img width="1914" height="124" alt="image" src="https://github.com/user-attachments/assets/53bca1fd-0e76-4ca9-85b7-c5d8dc3fbe3f" />
+
+> `[pgbackrest@pgbackrest ~]$ pgbackrest --stanza=prod check`
+
+<img width="1914" height="176" alt="image" src="https://github.com/user-attachments/assets/19e4f14d-1a59-4f89-94a0-c2ad278fdc58" />
 
 
 **STEP 11 — Take First Full Backup**
-* > `sudo -u postgres pgbackrest --stanza=dbcluster --type=full backup`
-* > `sudo -u postgres pgbackrest --stanza=dbcluster info`
+**Take first backup. Take full and diff backup consecutively**
+> `pgbackrest --stanza=prod --type=full backup --log-level-console=info   --process-max=2 &&  pgbackrest --stanza=prod backup --type=diff --log-level-console=info   --process-max=2`
+
+<img width="1914" height="571" alt="image" src="https://github.com/user-attachments/assets/75646fea-5764-418e-b0c8-f5a4870d1e2b" />
+
+**Check backup:**
+> `pgbackrest --stanza=prod info`
+<img width="1914" height="345" alt="image" src="https://github.com/user-attachments/assets/160ce3e9-30c8-4e8d-8b88-cd400c8f9edb" />
+
 
 **STEP 12 — Verify WAL Archive**
 * > `ls /var/lib/pgbackrest/archive`
