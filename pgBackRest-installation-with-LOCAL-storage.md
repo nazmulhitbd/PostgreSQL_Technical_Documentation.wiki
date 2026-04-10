@@ -115,7 +115,12 @@ Append BOTH public keys to:
 > chown pgbackrest.pgbackrest /etc/pgbackrest.conf
 > sudo chmod 640 /etc/pgbackrest.conf
 
+`vi /home/pgbackrest/scripts/backup.sh`
 
+`chmod +x /home/pgbackrest/scripts/backup.sh`
+
+`/home/pgbackrest/scripts/backup.sh -c dbapp --dbname dbapp --type full -p 2 -m nazmulitbd@gmail.com && \`
+`/home/pgbackrest/scripts/backup.sh -c dbapp --dbname dbapp --type diff -p 2 -m nazmulitbd@gmail.com`
 
 
 **STEP 9 — Enable WAL Archiving (Primary)**
