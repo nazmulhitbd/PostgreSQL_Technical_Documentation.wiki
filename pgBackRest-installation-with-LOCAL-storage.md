@@ -158,6 +158,41 @@ Append BOTH public keys to:
 * > `FROM pg_stat_archiver;`
 
 
+**pgBackRest logging database + user**
+**Create User & Database**
+
+* > `CREATE USER pgbackrest WITH LOGIN PASSWORD 'pgBack123';`
+* > `CREATE DATABASE pgbackrest OWNER pgbackrest;`
+
+**Connect to DB**
+> `\c pgbackrest`
+
+**Create Schema**
+> `CREATE SCHEMA pgbackrest AUTHORIZATION pgbackrest;`
+
+**Create Table**
+* `CREATE TABLE pgbackrest.backup_job_logs`
+* `(`
+*     `id SERIAL PRIMARY KEY,`
+*     `client VARCHAR(100),`
+*     `database VARCHAR(100),`
+*     `run_date TIMESTAMP DEFAULT now(),`
+*     `backup_type VARCHAR(100),`
+*     `duration INT,`
+*     `status SMALLINT,`
+*     `message TEXT`
+* `);`
+
+
+
+
+**Set Ownership**
+> ALTER TABLE pgbackrest.backup_job_logs OWNER TO pgbackrest;
+
+> CREATE INDEX idx_backup_run_date ON pgbackrest.backup_job_logs(run_date);
+
+
+
 * `Production Best Practice`
 * `Take backups from standby (node2)`
 * `Modify primary config:`
